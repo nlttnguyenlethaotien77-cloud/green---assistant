@@ -1,0 +1,550 @@
+
+<!-- =====================================
+     GREEN PASSPORT - GREEN ASSISTANT
+     FREE CHATBOT - HTML CSS JAVASCRIPT
+===================================== -->
+
+<style>
+#gp-chat-btn {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    width: 65px;
+    height: 65px;
+    border: none;
+    border-radius: 50%;
+    background: #21834b;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px #0003;
+    z-index: 99999;
+}
+
+#gp-chat {
+    display: none;
+    position: fixed;
+    right: 25px;
+    bottom: 105px;
+    width: 365px;
+    max-width: calc(100vw - 30px);
+    height: 540px;
+    max-height: calc(100vh - 130px);
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px #0003;
+    z-index: 99999;
+    flex-direction: column;
+    font-family: Arial, sans-serif;
+}
+
+#gp-chat.active {
+    display: flex;
+}
+
+.gp-header {
+    background: #176b45;
+    color: white;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.gp-header h3 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.gp-header p {
+    margin: 5px 0 0;
+    font-size: 12px;
+}
+
+.gp-close {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+#gp-messages {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    background: #f1f7f1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.gp-message {
+    padding: 11px 13px;
+    border-radius: 13px;
+    max-width: 88%;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.gp-bot {
+    align-self: flex-start;
+    background: white;
+    color: #263b2d;
+}
+
+.gp-user {
+    align-self: flex-end;
+    background: #d9efdf;
+    color: #174b2c;
+}
+
+.gp-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.gp-option {
+    border: 1px solid #b9d9c2;
+    background: white;
+    color: #176b45;
+    padding: 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13px;
+}
+
+.gp-option:hover {
+    background: #e6f4e9;
+}
+
+#gp-input-area {
+    padding: 11px;
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 8px;
+    background: white;
+}
+
+#gp-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #ddd;
+    border-radius: 22px;
+    padding: 11px 13px;
+    outline: none;
+    font-size: 13px;
+}
+
+#gp-send {
+    width: 43px;
+    border: none;
+    border-radius: 50%;
+    background: #21834b;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.gp-bottom {
+    padding: 7px;
+    text-align: center;
+    font-size: 10px;
+    color: #777;
+    background: white;
+}
+
+#gp-back {
+    display: none;
+    margin: 9px 12px 0;
+    border: none;
+    background: #e7f3e9;
+    color: #176b45;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+@media(max-width:480px) {
+    #gp-chat {
+        right: 10px;
+        bottom: 90px;
+        width: calc(100vw - 20px);
+        height: min(540px, calc(100vh - 110px));
+    }
+
+    #gp-chat-btn {
+        right: 15px;
+        bottom: 15px;
+    }
+}
+</style>
+
+<!-- NÚT MỞ CHATBOT -->
+<button id="gp-chat-btn" type="button"
+        aria-label="Mở Green Assistant">
+    🌱
+</button>
+
+<!-- KHUNG CHATBOT -->
+<div id="gp-chat">
+
+    <div class="gp-header">
+        <div>
+            <h3>🌱 Green Assistant</h3>
+            <p>Trợ lý môi trường Green Passport</p>
+        </div>
+
+        <button class="gp-close" id="gp-close"
+                type="button">×</button>
+    </div>
+
+    <button id="gp-back" type="button">
+        ← Quay lại chủ đề
+    </button>
+
+    <div id="gp-messages"></div>
+
+    <div id="gp-input-area">
+        <input id="gp-input"
+               type="text"
+               maxlength="300"
+               placeholder="Nhập câu hỏi của bạn..."
+               autocomplete="off">
+
+        <button id="gp-send" type="button">➤</button>
+    </div>
+
+    <div class="gp-bottom">
+        Cùng Green Passport xây dựng lối sống xanh 🌿
+    </div>
+
+</div>
+
+<script>
+(() => {
+
+const chat = document.getElementById("gp-chat");
+const openBtn = document.getElementById("gp-chat-btn");
+const closeBtn = document.getElementById("gp-close");
+const messages = document.getElementById("gp-messages");
+const input = document.getElementById("gp-input");
+const sendBtn = document.getElementById("gp-send");
+const backBtn = document.getElementById("gp-back");
+
+let currentTopic = "home";
+
+// CHUYỂN CHỮ VỀ DẠNG KHÔNG DẤU
+function normalize(text) {
+    return text.toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/[^a-z0-9 ]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+// HIỂN THỊ TIN NHẮN
+function addMessage(text, type = "bot") {
+    const div = document.createElement("div");
+    div.className = "gp-message gp-" + type;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+// TẠO NÚT CHỌN CHỦ ĐỀ
+function addOptions(options) {
+    const container = document.createElement("div");
+    container.className = "gp-options";
+
+    options.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "gp-option";
+        btn.textContent = item.label;
+
+        btn.onclick = () => {
+            addMessage(item.label, "user");
+            item.action();
+        };
+
+        container.appendChild(btn);
+    });
+
+    messages.appendChild(container);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+// MÀN HÌNH CHÍNH
+function showHome() {
+    currentTopic = "home";
+    backBtn.style.display = "none";
+
+    addMessage(
+        "Xin chào! 🌿\n\n" +
+        "Mình là Green Assistant – trợ lý môi trường của Green Passport.\n\n" +
+        "Bạn muốn tìm hiểu về loại rác nào? " +
+        "Hãy chọn chủ đề bên dưới hoặc nhập câu hỏi của bạn nhé!"
+    );
+
+    addOptions([
+        {label:"♻️ Nhựa và chai nhựa", action:()=>showTopic("plastic")},
+        {label:"📄 Giấy và bìa carton", action:()=>showTopic("paper")},
+        {label:"🥫 Lon và kim loại", action:()=>showTopic("metal")},
+        {label:"🍌 Rác hữu cơ", action:()=>showTopic("organic")},
+        {label:"🗑️ Rác khó tái chế", action:()=>showTopic("other")}
+    ]);
+}
+
+// DỮ LIỆU CÁC CHỦ ĐỀ
+const topics = {
+
+plastic: {
+    name:"Nhựa và chai nhựa",
+    answer:
+    "♻️ NHỰA VÀ CHAI NHỰA\n\n" +
+    "Một số loại nhựa có thể được thu gom để tái chế.\n\n" +
+    "• PET (số 1): Thường dùng làm chai nước suối, chai nước ngọt.\n" +
+    "• HDPE (số 2): Thường dùng làm chai đựng sữa, chai dầu gội.\n" +
+    "• PP (số 5): Thường dùng làm hộp đựng thực phẩm, nắp chai.\n\n" +
+    "Lưu ý: Khả năng tái chế còn phụ thuộc vào tình trạng vật liệu và cơ sở thu gom.\n\n" +
+    "💡 Hãy làm sạch, để khô và phân loại theo hướng dẫn tại địa phương.",
+
+    questions:[
+        ["Chai nhựa PET số 1 là gì?","PET là loại nhựa thường được sử dụng để sản xuất chai nước suối, chai nước ngọt. Đây là loại nhựa có thể được thu gom tái chế ở nhiều nơi."],
+        ["Nhựa PP số 5 có tái chế được không?","PP số 5 có khả năng tái chế. Hộp thực phẩm, nắp chai bằng PP nên được làm sạch và kiểm tra hướng dẫn thu gom tại địa phương."],
+        ["Có thể tái sử dụng chai nhựa không?","Có thể tận dụng chai nhựa sạch để làm chậu cây, hộp đựng đồ hoặc đồ trang trí. Không nên tiếp tục dùng chai không phù hợp để chứa đồ ăn, thức uống nóng."]
+    ]
+},
+
+paper: {
+    name:"Giấy và bìa carton",
+    answer:
+    "📄 GIẤY VÀ BÌA CARTON\n\n" +
+    "Các loại giấy sạch, khô thường có thể được thu gom tái chế.\n\n" +
+    "• Giấy viết, giấy in.\n" +
+    "• Báo và tạp chí.\n" +
+    "• Thùng carton sạch.\n\n" +
+    "Không nên trộn giấy bị dính dầu mỡ hoặc thức ăn vào giấy tái chế thông thường.\n\n" +
+    "💡 Có thể tận dụng giấy cũ để làm sổ ghi chú, đồ thủ công.",
+
+    questions:[
+        ["Giấy bị ướt có tái chế được không?","Giấy bị ướt, mốc hoặc nhiễm bẩn thường khó tái chế. Hãy kiểm tra hướng dẫn thu gom tại địa phương."],
+        ["Thùng carton có tái chế được không?","Có. Thùng carton sạch và khô thường có thể được thu gom tái chế. Hãy gấp gọn trước khi đưa đến điểm thu gom."],
+        ["Giấy dính dầu mỡ xử lý thế nào?","Giấy dính nhiều dầu mỡ, thức ăn thường không phù hợp với quy trình tái chế giấy thông thường."]
+    ]
+},
+
+metal: {
+    name:"Lon và kim loại",
+    answer:
+    "🥫 LON VÀ KIM LOẠI\n\n" +
+    "Một số vật liệu kim loại có giá trị tái chế cao.\n\n" +
+    "• Lon nhôm đựng nước giải khát.\n" +
+    "• Lon thép đựng thực phẩm.\n" +
+    "• Một số vật dụng kim loại sạch.\n\n" +
+    "💡 Nên làm sạch, để khô và phân loại riêng trước khi thu gom.\n\n" +
+    "Không tự xử lý các vật kim loại sắc nhọn hoặc có hóa chất tồn dư.",
+
+    questions:[
+        ["Lon nước ngọt có tái chế được không?","Lon nước ngọt bằng nhôm thường có thể tái chế. Hãy làm sạch và đưa đến điểm thu gom phù hợp."],
+        ["Lon thực phẩm có tái chế được không?","Lon thép hoặc nhôm có thể được tái chế nếu được thu gom đúng quy trình. Nên làm sạch phần thức ăn còn lại."],
+        ["Có nên bóp dẹp lon không?","Có thể làm dẹp lon nếu quy định của điểm thu gom cho phép và việc đó an toàn."]
+    ]
+},
+
+organic: {
+    name:"Rác hữu cơ",
+    answer:
+    "🍌 RÁC HỮU CƠ\n\n" +
+    "Rác hữu cơ là những chất thải có nguồn gốc sinh học, có khả năng phân hủy tự nhiên.\n\n" +
+    "Ví dụ:\n" +
+    "• Vỏ trái cây.\n" +
+    "• Rau củ hỏng.\n" +
+    "• Bã trà, bã cà phê.\n" +
+    "• Lá cây và cỏ.\n\n" +
+    "💡 Một số loại rác hữu cơ phù hợp để ủ phân compost nếu được xử lý đúng cách.",
+
+    questions:[
+        ["Vỏ chuối có thể làm phân bón không?","Có. Vỏ chuối có thể được đưa vào quy trình ủ compost cùng các nguyên liệu hữu cơ phù hợp."],
+        ["Thức ăn thừa có phải rác hữu cơ không?","Thức ăn thừa có nguồn gốc thực vật hoặc động vật thường được xếp vào nhóm rác hữu cơ. Tuy nhiên cần phân loại theo hướng dẫn địa phương."],
+        ["Bã cà phê có tái sử dụng được không?","Có thể tận dụng bã cà phê làm nguyên liệu ủ compost. Nên để nguội và sử dụng với lượng phù hợp."]
+    ]
+},
+
+other: {
+    name:"Rác khó tái chế",
+    answer:
+    "🗑️ RÁC KHÓ TÁI CHẾ\n\n" +
+    "Một số loại rác khó được tái chế bằng quy trình thông thường:\n\n" +
+    "• Giấy ăn đã qua sử dụng.\n" +
+    "• Khăn giấy dính bẩn.\n" +
+    "• Bao bì nhiều lớp khó tách vật liệu.\n" +
+    "• Đồ vật bị nhiễm bẩn nặng.\n\n" +
+    "💡 Hãy phân loại riêng và tìm hiểu hướng dẫn xử lý tại địa phương.\n\n" +
+    "Pin, bóng đèn và rác điện tử cần được đưa đến điểm thu gom chuyên biệt.",
+
+    questions:[
+        ["Pin cũ bỏ vào thùng rác thường được không?","Không nên. Pin cũ cần được thu gom riêng tại điểm tiếp nhận phù hợp vì có thể chứa chất gây hại cho môi trường."],
+        ["Khăn giấy đã sử dụng có tái chế được không?","Khăn giấy đã qua sử dụng thường không phù hợp để tái chế giấy thông thường. Hãy phân loại theo hướng dẫn địa phương."],
+        ["Bóng đèn hỏng xử lý thế nào?","Bóng đèn cần được thu gom và xử lý riêng theo loại. Không nên đập vỡ hoặc bỏ lẫn vào rác tái chế thông thường."]
+    ]
+}
+
+};
+
+// HIỂN THỊ CHI TIẾT CHỦ ĐỀ
+function showTopic(key) {
+    const topic = topics[key];
+
+    currentTopic = key;
+    backBtn.style.display = "block";
+
+    addMessage(
+        topic.answer + "\n\nBạn muốn tìm hiểu thêm nội dung nào?"
+    );
+
+    addOptions(
+        topic.questions.map(q => ({
+            label:"🔎 " + q[0],
+            action:()=>addMessage(q[1])
+        }))
+    );
+}
+
+// QUAY LẠI
+backBtn.onclick = () => {
+    messages.innerHTML = "";
+    showHome();
+};
+
+// TÌM KIẾM CÂU TRẢ LỜI
+function findAnswer(question) {
+    const q = normalize(question);
+
+    // TỪ KHÓA CHỦ ĐỀ
+    const keywords = {
+        plastic:["nhua","chai nhua","pet","hdpe","pp","pvc","tui nilon","nap chai"],
+        paper:["giay","carton","bia","bao","sach","vo ghi"],
+        metal:["lon","nhom","sat","thep","kim loai"],
+        organic:["huu co","vo chuoi","vo trai cay","rau cu","ba ca phe","phan compost"],
+        other:["pin","bong den","rac dien tu","khan giay","kho tai che"]
+    };
+
+    // TÌM CHỦ ĐỀ PHÙ HỢP
+    let matched = null;
+    let maxScore = 0;
+
+    for (const key in keywords) {
+        let score = 0;
+
+        keywords[key].forEach(word => {
+            if (q.includes(normalize(word))) {
+                score += normalize(word).split(" ").length;
+            }
+        });
+
+        if (score > maxScore) {
+            maxScore = score;
+            matched = key;
+        }
+    }
+
+    if (!matched) {
+        return "Mình chưa tìm thấy câu trả lời phù hợp trong dữ liệu hiện có. 🌱\n\nBạn thử chọn một trong các chủ đề bên dưới hoặc nhập câu hỏi cụ thể hơn nhé!";
+    }
+
+    const topic = topics[matched];
+
+    // TÌM CÂU HỎI GẦN GIỐNG
+    let best = null;
+    let bestScore = 0;
+
+    topic.questions.forEach(item => {
+        const words = normalize(item[0]).split(" ");
+        let score = 0;
+
+        words.forEach(word => {
+            if (word.length > 2 && q.includes(word)) {
+                score++;
+            }
+        });
+
+        if (score > bestScore) {
+            bestScore = score;
+            best = item;
+        }
+    });
+
+    if (best && bestScore >= 1) {
+        return best[1] +
+            "\n\nBạn muốn tìm hiểu thêm về " +
+            topic.name + " không?";
+    }
+
+    return topic.answer;
+}
+
+// XỬ LÝ CÂU HỎI NGƯỜI DÙNG
+function sendQuestion() {
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    addMessage(question, "user");
+    input.value = "";
+
+    const answer = findAnswer(question);
+
+    setTimeout(() => {
+        addMessage(answer);
+
+        if (
+            answer.includes("chưa tìm thấy") ||
+            currentTopic === "home"
+        ) {
+            addOptions([
+                {label:"♻️ Nhựa", action:()=>showTopic("plastic")},
+                {label:"📄 Giấy", action:()=>showTopic("paper")},
+                {label:"🥫 Kim loại", action:()=>showTopic("metal")},
+                {label:"🍌 Rác hữu cơ", action:()=>showTopic("organic")},
+                {label:"🗑️ Rác khác", action:()=>showTopic("other")}
+            ]);
+        }
+    }, 350);
+}
+
+sendBtn.onclick = sendQuestion;
+
+input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        sendQuestion();
+    }
+});
+
+// MỞ VÀ ĐÓNG CHATBOT
+openBtn.onclick = () => {
+    chat.classList.add("active");
+
+    if (messages.children.length === 0) {
+        showHome();
+    }
+
+    input.focus();
+};
+
+closeBtn.onclick = () => {
+    chat.classList.remove("active");
+};
+
+})();
+</script>
+
+<!-- KẾT THÚC GREEN ASSISTANT -->
